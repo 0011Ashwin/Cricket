@@ -51,16 +51,21 @@ class GamificationAgent:
             system_instruction=["You are a sports engagement and gamification expert."]
         )
 
-    def generate_poll(self, tactical_breakdown: str) -> Dict[str, str]:
+    def generate_poll(self, tactical_breakdown: str) -> Dict[str, Any]:
         prompt = (
             f"Based on the following tactical breakdown of a live cricket match:\n"
             f"\"{tactical_breakdown}\"\n\n"
-            f"Generate a real-time, interactive micro-prediction poll for the user.\n"
+            f"Generate a real-time, interactive micro-prediction poll for the user AND a 3D hologram simulation coordinate mapping.\n"
             f"Return ONLY a valid JSON object matching exactly this schema, without any markdown formatting or code blocks:\n"
             f"{{\n"
             f"    \"question\": \"<Dynamic micro-prediction question>\",\n"
             f"    \"option_a\": \"<Plausible outcome A>\",\n"
-            f"    \"option_b\": \"<Plausible outcome B>\"\n"
+            f"    \"option_b\": \"<Plausible outcome B>\",\n"
+            f"    \"hologram_simulation\": {{\n"
+            f"        \"pitch_length\": \"short\" | \"good_length\" | \"full\" | \"yorker\",\n"
+            f"        \"shot_direction\": \"cover\" | \"mid_wicket\" | \"fine_leg\" | \"straight\",\n"
+            f"        \"aggression_level\": \"defensive\" | \"aggressive\"\n"
+            f"    }}\n"
             f"}}"
         )
         response = self.model.generate_content(
@@ -90,7 +95,7 @@ class OrchestratorAgent:
         # Step 2: Strategy
         tactical_breakdown = self.strategy_agent.analyze(visual_context, query)
         
-        # Step 3: Gamification
+        # Step 3: Gamification & Hologram Simulation Coordinates
         poll_data = self.gamification_agent.generate_poll(tactical_breakdown)
         
         return {
@@ -100,5 +105,10 @@ class OrchestratorAgent:
                 "question": poll_data.get("question", "What happens next?"),
                 "option_a": poll_data.get("option_a", "Dot ball"),
                 "option_b": poll_data.get("option_b", "Boundary")
-            }
+            },
+            "hologram_simulation": poll_data.get("hologram_simulation", {
+                "pitch_length": "good_length",
+                "shot_direction": "straight",
+                "aggression_level": "defensive"
+            })
         }

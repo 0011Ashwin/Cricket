@@ -18,6 +18,7 @@ import {
   Info
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import HologramPitch from "./components/HologramPitch";
 
 interface AnalysisResult {
   visual_context: string;
@@ -26,6 +27,11 @@ interface AnalysisResult {
     question: string;
     option_a: string;
     option_b: string;
+  };
+  hologram_simulation?: {
+    pitch_length: "short" | "good_length" | "full" | "yorker";
+    shot_direction: "cover" | "mid_wicket" | "fine_leg" | "straight";
+    aggression_level: "defensive" | "aggressive";
   };
 }
 
@@ -67,7 +73,7 @@ export default function App() {
       formData.append("image", blob, "screenshot.png");
       formData.append("query", query);
       
-      const response = await fetch("https://cricoracle-backend-13644673885.us-central1.run.app/analyze", {
+      const response = await fetch("https://cricoracle-backend-136344673885.us-central1.run.app/analyze", {
         method: "POST",
         body: formData,
       });
@@ -127,49 +133,57 @@ export default function App() {
             <span className="text-[9px] font-mono text-slate-500 uppercase tracking-widest">Awaiting Command...</span>
           </div>
 
-          <div className="flex-1 relative flex flex-col p-6 overflow-hidden">
-            {/* Image Preview / Upload Area */}
-            <div 
-              className={`flex-1 relative rounded-xl border border-dashed transition-all duration-300 flex flex-col items-center justify-center overflow-hidden hover:border-oracle-cyan/50 ${
-                image ? 'border-oracle-border' : 'border-slate-800 bg-black/20'
-              }`}
-              onClick={() => !isAnalyzing && fileInputRef.current?.click()}
-            >
-              <input 
-                type="file" 
-                accept="image/*" 
-                className="hidden" 
-                ref={fileInputRef} 
-                onChange={handleImageUpload}
-                disabled={isAnalyzing}
-              />
-              
-              {image ? (
-                <>
-                  <img src={image} alt="Match Preview" className="w-full h-full object-contain" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end justify-center p-6">
-                    <button className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-white/20 transition-all">
-                      <RefreshCcw size={14} /> Update Source
-                    </button>
+          <div className="flex-1 relative flex flex-col p-6 overflow-hidden min-h-0">
+            {/* Split Screen container for Image + Hologram */}
+            <div className={`grid ${result ? 'grid-rows-2' : 'grid-rows-1'} gap-4 flex-1 overflow-hidden min-h-0`}>
+              <div 
+                className={`relative rounded-xl border border-dashed transition-all duration-300 flex flex-col items-center justify-center overflow-hidden hover:border-oracle-cyan/50 ${
+                  image ? 'border-oracle-border' : 'border-slate-800 bg-black/20'
+                }`}
+                onClick={() => !isAnalyzing && fileInputRef.current?.click()}
+              >
+                <input 
+                  type="file" 
+                  accept="image/*" 
+                  className="hidden" 
+                  ref={fileInputRef} 
+                  onChange={handleImageUpload}
+                  disabled={isAnalyzing}
+                />
+                
+                {image ? (
+                  <>
+                    <img src={image} alt="Match Preview" className="w-full h-full object-contain" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity flex items-end justify-center p-6">
+                      <button className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-white/20 transition-all">
+                        <RefreshCcw size={14} /> Update Source
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center gap-4 text-center p-8 group cursor-pointer">
+                    <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-oracle-cyan/50 transition-all group-hover:shadow-[0_0_20px_rgba(6,182,212,0.2)]">
+                      <Camera className="text-slate-500 group-hover:text-oracle-cyan transition-colors" size={32} />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-black uppercase tracking-widest text-slate-300 mb-1">No Broadcast Feed Detected</h3>
+                      <p className="text-[10px] text-slate-500 tracking-wide uppercase">Click to upload screenshot or live match photo</p>
+                    </div>
                   </div>
-                </>
-              ) : (
-                <div className="flex flex-col items-center gap-4 text-center p-8 group cursor-pointer">
-                  <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-oracle-cyan/50 transition-all group-hover:shadow-[0_0_20px_rgba(6,182,212,0.2)]">
-                    <Camera className="text-slate-500 group-hover:text-oracle-cyan transition-colors" size={32} />
+                )}
+                
+                {/* Decorative HUD Elements */}
+                {image && (
+                  <div className="absolute top-4 left-4 pointer-events-none space-y-1">
+                    <div className="w-12 h-0.5 bg-oracle-cyan/50" />
+                    <div className="w-8 h-0.5 bg-oracle-cyan/30" />
                   </div>
-                  <div>
-                    <h3 className="text-sm font-black uppercase tracking-widest text-slate-300 mb-1">No Broadcast Feed Detected</h3>
-                    <p className="text-[10px] text-slate-500 tracking-wide uppercase">Click to upload screenshot or live match photo</p>
-                  </div>
-                </div>
-              )}
-              
-              {/* Decorative HUD Elements */}
-              {image && (
-                <div className="absolute top-4 left-4 pointer-events-none space-y-1">
-                  <div className="w-12 h-0.5 bg-oracle-cyan/50" />
-                  <div className="w-8 h-0.5 bg-oracle-cyan/30" />
+                )}
+              </div>
+
+              {result && (
+                <div className="relative rounded-xl overflow-hidden border border-oracle-border/40 min-h-0">
+                  <HologramPitch simulation={result.hologram_simulation} />
                 </div>
               )}
             </div>
