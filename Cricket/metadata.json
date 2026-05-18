@@ -1,0 +1,6 @@
+{
+  "name": "CricOracle",
+  "description": "An elite cricket tactical analyst providing real-time insights and field placement strategies from match images.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
