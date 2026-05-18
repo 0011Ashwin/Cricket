@@ -59,10 +59,17 @@ export default function App() {
     setIsAnalyzing(true);
     setError(null);
     try {
-      const response = await fetch("/api/analyze", {
+      // Convert base64 data URL to a Blob
+      const base64Response = await fetch(image);
+      const blob = await base64Response.blob();
+      
+      const formData = new FormData();
+      formData.append("image", blob, "screenshot.png");
+      formData.append("query", query);
+      
+      const response = await fetch("https://cricoracle-backend-13644673885.us-central1.run.app/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image, query }),
+        body: formData,
       });
       
       if (!response.ok) throw new Error("Failed to analyze image");
